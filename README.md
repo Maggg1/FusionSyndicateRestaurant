@@ -21,6 +21,7 @@ Installation Steps
 
 2. Setup the Project Files:
    - Copy the 'FusionSyndicate' project folder into the `htdocs` directory (for XAMPP users).
+   - or use git clone
 
 3. Configure the Database:
    - Start Apache and MySQL from the XAMPP control panel.
