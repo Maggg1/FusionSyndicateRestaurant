@@ -51,7 +51,8 @@ test('public pages open, including the old .php addresses', async () => {
     assert.match(res.text, /Student project demo/, path);
   }
   assert.equal((await guest.send('/nothing-here')).status, 404);
-  assert.match((await guest.send('/AboutUs')).text, /Developed by: Amirul, Magdalene, Adden|Amirul/);
+  assert.match((await guest.send('/AboutUs')).text, /Fusion Syndicate Online Ordering System/);
+  assert.doesNotMatch((await guest.send('/AboutUs')).text, /Developed by/);
 });
 
 test('every picture, style and script a page asks for exists', async () => {

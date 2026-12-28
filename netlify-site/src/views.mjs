@@ -49,7 +49,6 @@ const footer = html`<footer>
   </div>
   <div class="footer-copy">
     <p>&copy; 2024 Fusion Syndicate Online Ordering System</p>
-    <p>Developed by: Amirul, Magdalene, Adden</p>
   </div>
 </footer>`;
 
