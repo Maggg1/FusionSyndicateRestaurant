@@ -1,0 +1,42 @@
+/* Rebuilt from the project's screenshots; the original styles.css was not in the repository. */
+* { margin: 0; padding: 0; }
+body { font-family: Arial, Helvetica, sans-serif; font-size: 16px; }
+img { max-width: 100%; }
+
+.demo-note { background: #3b2a08; color: #fff; text-align: center; font: 13px/1.4 Arial, Helvetica, sans-serif; padding: 5px 10px; }
+
+.head1 { display: flex; justify-content: center; align-items: center; min-height: 64px; background: #f2f2e6; }
+.logo img { display: block; width: 50px; height: 50px; }
+.head1 nav ul { display: flex; list-style: none; margin-left: 66px; }
+.head1 nav li { margin: 0 47.6px; }
+.head1 nav a { color: #3d2a05; text-decoration: none; }
+.head1 nav a:hover, .icons .login:hover { text-decoration: underline; }
+.icons { display: flex; align-items: center; margin-left: 97px; gap: 50px; }
+.icons a { white-space: nowrap; display: inline-flex; align-items: center; gap: 5px; color: #551a8b; }
+.icons a.login { color: #3d2a05; text-decoration: none; }
+.icon { width: 26px; height: 26px; }
+
+.first { position: relative; padding: 90px 0; text-align: center; color: #fff; background: #6b5145 url('/img/hero.jpg') center / cover; }
+.first h1 { font-size: 24px; }
+
+h3 { letter-spacing: .2px; }
+
+footer { text-align: center; }
+.footer-social-links { background: #f2f2e6; padding: 6px 0; display: flex; justify-content: center; gap: 43px; }
+.footer-social-links img { display: block; width: 27px; height: 27px; }
+.footer-copy { background: #63450f; color: #e9dcc0; font-size: 14.4px; padding: 20px 10px 12px; line-height: 1.5; }
+
+.flash { max-width: 560px; margin: 10px auto; padding: 10px 14px; border-radius: 5px; text-align: center; }
+.flash.good { background: #dff3e3; color: #14532d; }
+.flash.bad { background: #fbe1df; color: #8a1c13; }
+[hidden] { display: none !important; }
+.scroll { overflow-x: auto; }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid #0b63ce; outline-offset: 2px; }
+
+@media (max-width: 900px) {
+  .head1 { flex-wrap: wrap; gap: 8px 22px; padding: 8px 12px; }
+  .head1 nav ul { margin-left: 0; }
+  .head1 nav li { margin: 0 10px; }
+  .icons { margin-left: 0; gap: 18px; flex-wrap: wrap; justify-content: center; }
+  .first { padding: 60px 16px; }
+}
