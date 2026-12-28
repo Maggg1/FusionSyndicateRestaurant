@@ -1,0 +1,19 @@
+body { background: #f8f9fa; color: #333; }
+.admin-title { font-size: 30px; padding-top: 10px; overflow-wrap: anywhere; }
+h3 { text-align: center; color: #2c3e50; }
+nav { background: #4caf50; padding: 10px; }
+nav ul { list-style: none; display: flex; justify-content: center; }
+nav li { margin: 0 62px; }
+nav a { text-decoration: none; color: #2c1d00; }
+nav a:hover { text-decoration: underline; }
+.button { display: inline-block; padding: 6px 12px; font-size: 14px; background: #4caf50; color: white; text-decoration: none; border-radius: 5px; }
+a.button:hover { background: #367c39; }
+#gmbr { width: 98px; border-radius: 50%; display: block; margin: 20px auto; }
+table { width: 100%; border-collapse: collapse; margin-top: 20px; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 5px 10px rgba(0, 0, 0, 0.1); }
+th, td { padding: 12px; border-bottom: 1px solid #ddd; text-align: left; }
+th { background: #4caf50; color: white; }
+tr:nth-child(even) { background: #f2f2f2; }
+.plain-button { display: inline-block; padding: 1px 6px; border: 1px solid #767676; border-radius: 3px; background: #efefef; color: #000; text-decoration: none; font-size: 13.333px; }
+.delete-btn { background: #e74c3c; color: white; border: 0; padding: 5px 10px; border-radius: 5px; cursor: pointer; }
+.delete-btn:hover { background: #c0392b; }
+@media (max-width: 700px) { nav li { margin: 0 14px; } .admin-title { font-size: 22px; } .customer-list form, .comments-section form { padding: 8px; line-height: 2; } }

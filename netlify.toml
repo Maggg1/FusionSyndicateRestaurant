@@ -1,0 +1,7 @@
+# Lets Netlify build the online version straight from this repository, with no
+# base directory to type in. The site's own settings are in netlify-site/netlify.toml.
+[build]
+  base = "netlify-site"
+  publish = "public"
+  functions = "netlify/functions"
+  command = "echo 'No build step needed'"
