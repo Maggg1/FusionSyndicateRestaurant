@@ -110,6 +110,20 @@ test('guests can fill an order, and need an account only to send it', async () =
   assert.match(said((await back.send('/cart')).text), /Bakso Special .* Total RM 15\.00/);
 });
 
+test('only pages without a session are kept near visitors', async () => {
+  const kept = (r) => r.headers.get('netlify-cdn-cache-control');
+  const guest = new Visitor();
+  for (const path of ['/AboutUs', '/login', '/signup', '/cart']) {
+    const res = await guest.send(path);
+    assert.match(kept(res), /public/, path);
+    assert.match(res.headers.get('netlify-vary'), /cookie=fusion_session/, path);
+    assert.equal(res.set, null, path);
+  }
+  for (const path of ['/', '/menu_cart', '/trackorder', '/AboutUs?sent=1', '/nope']) assert.equal(kept(await guest.send(path)), null, path);
+  await guest.add(4, 1);
+  for (const path of ['/', '/menu_cart', '/AboutUs', '/login', '/signup', '/cart']) assert.equal(kept(await guest.send(path)), null, `${path} with an order`);
+});
+
 test('sign-up checks what is typed, gives a recovery code and logs in', async () => {
   assert.match((await amin.send('/signup', { form: person('amin', { password: 'short' }) })).text, /at least 8/);
   assert.match((await amin.send('/signup', { form: person('amin', { e_mail: 'nope' }) })).text, /doesn’t look right/);

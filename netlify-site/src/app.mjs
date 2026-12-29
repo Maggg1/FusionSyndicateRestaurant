@@ -23,6 +23,14 @@ const page = (body, status = 200, extra = {}) =>
 const json = (data, status = 200, extra = {}) =>
   new Response(JSON.stringify(data), { status, headers: { ...HEADERS, 'Content-Type': 'application/json', ...extra } });
 const go = (to, extra = {}) => new Response(null, { status: 303, headers: { ...HEADERS, Location: to, ...extra } });
+// Pages that are the same for everybody who has no session cookie. Netlify keeps
+// that one version close to visitors until the next deploy. Anybody with the
+// cookie never gets it, and what is made for them is never kept.
+const forAll = (ctx, answer) => {
+  answer.headers.set('Netlify-Vary', `query,cookie=${COOKIE}`);
+  if (!ctx.secret && !ctx.url.search) answer.headers.set('Netlify-CDN-Cache-Control', 'public, durable, max-age=31536000');
+  return answer;
+};
 const problem = (title, text, status, ctx) => page(view.message({ title, text, at: ctx && at(ctx) }), status);
 
 function cookie(ctx, value, seconds) {
@@ -107,7 +115,7 @@ get('/menu_cart', async (ctx) => {
   return page(view.menu({ at: at(ctx, '/menu_cart'), categories, cart, order: priced(dishes, cart) }));
 });
 
-get('/AboutUs', (ctx) => page(view.about({ at: at(ctx, '/AboutUs'), sent: ctx.url.searchParams.has('sent') })));
+get('/AboutUs', (ctx) => forAll(ctx, page(view.about({ at: at(ctx, '/AboutUs'), sent: ctx.url.searchParams.has('sent') }))));
 
 post('/submit_feedback', async (ctx) => {
   const { me, form } = ctx;
@@ -124,7 +132,7 @@ const afterLogin = (ctx) => (cartCount(ctx.session?.cart) ? '/cart' : '/customer
 
 get('/login', (ctx) => {
   if (ctx.me) return go(ctx.me.role === 'admin' ? '/adminprofile' : '/customerprofile');
-  return page(view.login({ at: at(ctx, '/login'), forgot: ctx.url.searchParams.has('forgot') }));
+  return forAll(ctx, page(view.login({ at: at(ctx, '/login'), forgot: ctx.url.searchParams.has('forgot') })));
 });
 
 post('/login', async (ctx) => {
@@ -144,7 +152,7 @@ post('/login', async (ctx) => {
   return go(afterLogin(ctx), await startSession(ctx, { role: 'customer', user_id: user.id, version: user.version }));
 });
 
-get('/signup', (ctx) => page(view.signup({ at: at(ctx, '/login') })));
+get('/signup', (ctx) => forAll(ctx, page(view.signup({ at: at(ctx, '/login') }))));
 
 post('/signup', async (ctx) => {
   const { form } = ctx;
@@ -239,11 +247,13 @@ get('/cart_count', ({ session }) => json({ count: cartCount(session?.cart) }));
 async function cartPage(ctx, extra = {}, status = 200) {
   const cart = ctx.session?.cart ?? {};
   const { gone, ...order } = await cartLines(cart);
-  // Say once that a dish sold out, and take it off the order.
+  // Say once that a dish sold out, and take it off the order. Fetching the page
+  // ahead of a press must not use that up, so it gets nothing.
+  if (gone.length && ctx.ahead) return new Response(null, { status: 204, headers: HEADERS });
   if (gone.length) await db.editSession(ctx.secret, (s) => { for (const id of order.goneIds) delete s.cart[id]; return s; });
-  return page(view.cart({ at: at(ctx, '/cart'), order, gone, cart, banks: BANKS, ...extra }), status);
+  return page(view.cart({ at: { ...at(ctx, '/cart'), count: order.count }, order, gone, cart, banks: BANKS, ...extra }), status);
 }
-get('/cart', (ctx) => (ctx.me?.role === 'admin' ? go('/adminprofile') : cartPage(ctx)));
+get('/cart', async (ctx) => (ctx.me?.role === 'admin' ? go('/adminprofile') : forAll(ctx, await cartPage(ctx))));
 
 // The plus and minus buttons. With the script, the changed page comes straight
 // back and the script swaps in the parts that differ.
@@ -460,6 +470,7 @@ export async function handle(request, context = {}) {
     const ctx = { request, url, ip: context.ip ?? 'local', secret: readCookie(request), form: {} };
     ctx.wantsJson = (request.headers.get('accept') ?? '').includes('application/json');
     ctx.live = request.headers.get('x-live') === '1';
+    ctx.ahead = request.headers.get('x-ahead') === '1';
     if (method === 'POST') {
       // Forms may only be sent from this site's own pages.
       if (request.headers.get('origin') !== url.origin) return problem('Not allowed', 'Please send the form from this site.', 400);

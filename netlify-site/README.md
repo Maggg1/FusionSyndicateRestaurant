@@ -53,6 +53,9 @@ Never put the password in this repository.
 - **Look:** the December 2026 "kopitiam" design. All styles are in `public/css/site.css`.
 - **Movement:** short, and switched off when the visitor's device asks for reduced motion.
   Page changes are in the last part of `site.css`, the rest is in `public/js/site.js`.
+- **Tabs and links:** `site.js` swaps the page in place and fetches likely pages a little
+  ahead, in memory only. Pages without a session (About, log in, sign up, empty order) are
+  also kept by Netlify until the next deploy. Nothing made for a visitor is kept there.
 - **After changing `site.css` or `site.js`:** update `VERSION` in `src/views.mjs`, because
   browsers keep both files. `npm test` prints the right value.
 - **Admin:** an email containing ".admin" no longer makes someone an admin.

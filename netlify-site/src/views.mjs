@@ -41,7 +41,7 @@ const footer = html`<div class="tiles"></div>
 
 // Browsers keep the style and script for good, so change this when either file
 // changes. The tests say what it should be.
-const VERSION = 'cd1666a8';
+const VERSION = 'd1c5e82d';
 
 const page = (title, at, body) => html`<!DOCTYPE html>
 <html lang="en">
@@ -80,7 +80,7 @@ ${dish.sold_out && !n ? html`<span class="gone">Sold out</span>` : html`${n > 0 
 <button name="action" value="increase" aria-label="Add ${n > 0 ? 'one more ' : ''}${dish.name}" ${dish.sold_out && html`disabled`}>${n > 0 ? '+' : html`<span>Add</span>`}</button>`}</form>`;
 };
 const picture = (dish) => dish.image && html`<img src="${photo(dish.image)}" alt="" width="120" height="120" loading="lazy">`;
-const dishRow = (dish, cart, back) => html`<li class="dish${!dish.image && ' plain'}${dish.sold_out && ' off'}" id="d${dish.id}">
+const dishRow = (dish, cart, back) => html`<li class="dish${!dish.image && ' plain'}${dish.sold_out && ' off'}" id="d${dish.id}" data-key="${dish.id}">
   ${picture(dish)}<div><h3>${dish.name}</h3>${dish.about && html`<p>${dish.about}</p>`}</div>
   <div class="buy"><span class="price">${rm(dish.price)}</span>${stepper(dish, cart, back)}</div></li>`;
 
@@ -112,8 +112,8 @@ export const menu = ({ at, categories, cart, order }) => page('Menu, Fusion Synd
 <div class="in counter"><div>
 <h1 class="sr">Menu</h1>
 ${categories.map(([category, dishes]) => (category === 'Drinks'
-    ? html`<section class="board" id="${slug(category)}"><h2>${category}</h2><ul>${dishes.map((d) => html`<li id="d${d.id}">${picture(d)}<span>${d.name}${d.about && html`<small>${d.about}</small>`}</span><i></i><span class="price">${money(d.price)}</span>${stepper(d, cart, '/menu_cart')}</li>`)}</ul></section>`
-    : html`<section id="${slug(category)}"><h2>${short(category)}</h2><ul class="dishes">${dishes.map((d) => dishRow(d, cart, '/menu_cart'))}</ul></section>`))}
+    ? html`<section class="board" id="${slug(category)}" data-key="${category}"><h2>${category}</h2><ul>${dishes.map((d) => html`<li id="d${d.id}" data-key="${d.id}">${picture(d)}<span>${d.name}${d.about && html`<small>${d.about}</small>`}</span><i></i><span class="price">${money(d.price)}</span>${stepper(d, cart, '/menu_cart')}</li>`)}</ul></section>`
+    : html`<section id="${slug(category)}" data-key="${category}"><h2>${short(category)}</h2><ul class="dishes">${dishes.map((d) => dishRow(d, cart, '/menu_cart'))}</ul></section>`))}
 </div>${slip(order)}</div>`);
 
 export const about = ({ at, sent, error }) => page('About us, Fusion Syndicate', at, html`
