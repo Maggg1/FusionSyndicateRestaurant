@@ -6,7 +6,7 @@
 :root{--green:#0b5742;--deep:#073c2e;--jade:#cfe6d8;--red:#c4281b;--sun:#f7c23c;--white:#fbfcfa;--ink:#14231d;--soft:#3c4d45;--slip:#fbdfe2;--marble:#e7ebe8}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-html{scroll-padding-top:140px;-webkit-text-size-adjust:100%}
+html{overflow-y:scroll;background:var(--green);scroll-padding-top:140px;-webkit-text-size-adjust:100%}
 body{margin:0;overflow-x:clip;background:var(--white);color:var(--ink);font:17px/1.5 Atkinson,Verdana,sans-serif;overflow-wrap:break-word}
 h1,h2,h3,p,ul,ol,dl,dd,fieldset,legend{margin:0;padding:0;border:0}
 ul,ol{list-style:none}

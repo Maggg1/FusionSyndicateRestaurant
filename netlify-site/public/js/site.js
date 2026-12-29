@@ -230,7 +230,7 @@ document.addEventListener('click', (event) => {
 // is left or reloaded, and any change to the order throws them away.
 const plain = (url) => url.pathname + url.search;
 const OPEN = ['/', '/menu_cart', '/AboutUs', '/login', '/signup']; // hold nothing private
-const WITH_ORDER = ['/', '/menu_cart', '/cart']; // show what is in the order
+const WITH_ORDER = ['/', '/menu_cart', '/cart', '/signup']; // show what is in the order
 const kept = new Map();
 const loading = new Map();
 let edition = 0;
@@ -321,7 +321,12 @@ function paint(page, hash, back) {
   document.title = news.textContent = fresh.title;
   // A copy from before the last press still has the old number on "My order".
   const count = '[data-live=count]';
-  if (page.edition !== edition && fresh.querySelector(count)) fresh.querySelector(count).replaceChildren(...document.querySelector(count).cloneNode(true).childNodes);
+  if (page.edition !== edition && fresh.querySelector(count)) {
+    fresh.querySelector(count).replaceChildren(...document.querySelector(count).cloneNode(true).childNodes);
+    const line = fresh.querySelector('[data-waiting]'); // the same number, in words, on the log in page
+    const n = Number(fresh.querySelector(`${count} i`)?.textContent ?? 0);
+    if (line) { line.hidden = !n; line.textContent = line.textContent.replace(/\d+ items?/, `${n} ${n === 1 ? 'item' : 'items'}`); }
+  }
   const tab = fresh.querySelector('header nav [aria-current]');
   mark(tab && new URL(tab.getAttribute('href'), location.origin).pathname);
   const nav = document.querySelector('header nav');

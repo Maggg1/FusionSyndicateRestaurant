@@ -41,7 +41,7 @@ const footer = html`<div class="tiles"></div>
 
 // Browsers keep the style and script for good, so change this when either file
 // changes. The tests say what it should be.
-const VERSION = '66162a61';
+const VERSION = '77e11f47';
 
 const page = (title, at, body) => html`<!DOCTYPE html>
 <html lang="en">
@@ -138,7 +138,7 @@ export const about = ({ at, sent, error }) => page('About us, Fusion Syndicate',
 const door = (title, at, inner) => page(`${title}, Fusion Syndicate`, at, html`<div class="door"><section class="paper"><h1>${title}</h1>${inner}</section></div>`);
 
 export const login = ({ at, error, notice, forgot = false, email = '' }) => door('Log in', at, html`
-  ${at.count > 0 && html`<p class="lead">Your ${items(at.count)} will be waiting on the next page.</p>`}
+  <p class="lead" data-waiting${!at.count && html` hidden`}>Your ${items(at.count)} will be waiting on the next page.</p>
   ${flash(!forgot && error)}${flash(notice, true)}
   <form method="post" action="/login" class="stack">
     ${field('Email', 'e_mail', email, html`type="email" autocomplete="username" required`)}

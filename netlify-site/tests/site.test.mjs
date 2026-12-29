@@ -99,6 +99,7 @@ test('guests can fill an order, and need an account only to send it', async () =
   assert.doesNotMatch(text, /name="address"/);
   assert.equal((await guest.send('/payment_gateway', { form: { payment_method: 'Cash On Delivery', address: 'x' } })).to, '/login');
   assert.match(said((await guest.send('/login')).text), /Your 2 items will be waiting/);
+  assert.match((await new Visitor().send('/login')).text, /<p class="lead" data-waiting hidden>/, 'nothing said about an empty order');
   // the order comes along when they sign up
   const joined = await guest.send('/signup', { form: person('guest') });
   assert.match(joined.text, /Continue to my order/);
