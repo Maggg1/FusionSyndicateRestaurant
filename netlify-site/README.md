@@ -15,9 +15,9 @@ It is a student demo. It takes no money and asks for no card or bank details.
 | `netlify/functions/site.mjs` | The one function that answers every page |
 | `src/app.mjs` | What each page and form does (one block per original PHP file) |
 | `src/views.mjs` | The HTML of each page |
-| `src/store.mjs` | Accounts, menu, orders and feedback, kept in Netlify Blobs |
+| `src/store.mjs` | Accounts, menu, orders, photos and feedback, kept in Netlify Blobs |
 | `src/menu-seed.mjs` | The starting menu |
-| `public/` | Styles, pictures and the browser script |
+| `public/` | Styles, fonts, pictures and the browser script |
 | `tests/site.test.mjs` | Walks through the whole site over HTTP |
 
 ## Put it online
@@ -39,26 +39,34 @@ There is no admin until the site owner sets one. In the Netlify project, open
 Deploy again so the site picks them up, then log in on the normal Log In page.
 Never put the password in this repository.
 
+## How ordering works
+
+- **Guests** can fill an order. They log in or sign up only to send it, and the order comes along.
+- **My order** holds the dishes, the address, a note for the rider and the payment on one page.
+- **Tracking** has four steps: received, cooking, on the way, delivered. The admin
+  moves each order along on the Orders page, and the customer's page follows by itself.
+- **Order again** puts an earlier order back in the cart, at today's prices.
+- **Edit menu** lets the admin add a photo from a phone or computer, and mark a dish sold out.
+
 ## Differences from the PHP version
 
+- **Look:** the December 2026 "kopitiam" design. All styles are in `public/css/site.css`.
 - **Admin:** an email containing ".admin" no longer makes someone an admin.
 - **Password reset:** needs the recovery code shown once at sign-up. An email alone
   is not enough. Resetting signs out every device and gives a new code.
 - **Passwords:** at least 8 characters.
-- **Sample card:** the pay page shows zeros in place of the made-up card number.
-- **Currency:** the payment page says RM, where the original said $.
-- **Feedback:** guests are asked to log in. The original showed a PHP warning.
+- **Payment pages:** they ask for nothing and take nothing.
 - **Old files left out:** `checkout.php` and `order.php`, which nothing linked to.
 - **Demo note:** a line at the top of every page says that this is a demo.
-- **Phones:** pages now fit small screens.
 
 ## Pictures
 
-The original `img` folder and style sheets were not in the repository. The logo,
-backgrounds and nine food photos were recovered from the project's screenshots.
-Five are drawn stand-ins: `me1.jpg` (hummus), `me2.jpg` (shawarma), `orange.jpg`,
-`watermelon.jpg` and `matcha.jpg`. To use the real photos, replace the files in
-`public/img/menu` under the same names. The category name "Drinks" is a guess.
+The original `img` folder and style sheets were not in the repository. The logo and
+nine food photos were recovered from the project's screenshots. Five dishes have no
+photo yet: hummus, shawarma and the three drinks. Add one on the Edit menu page.
+
+The lettering is Sansita and Atkinson Hyperlegible, both under the SIL Open Font
+License, served from `public/fonts`.
 
 ## Test it
 

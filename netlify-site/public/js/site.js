@@ -1,89 +1,101 @@
-// Small page behaviours. Pages still work without them.
-document.addEventListener('click', (event) => {
-  const el = event.target.closest('a[data-confirm], button[data-confirm]');
-  if (el && !confirm(el.dataset.confirm)) event.preventDefault();
-  const toggle = event.target.closest('[data-toggle]');
-  if (toggle) {
-    const box = document.getElementById(toggle.dataset.toggle);
-    box.hidden = !box.hidden;
+// Small page behaviours. Every form also works without them.
+const swap = (html) => {
+  const fresh = new DOMParser().parseFromString(html, 'text/html');
+  document.querySelectorAll('[data-live]').forEach((old) => {
+    const now = fresh.querySelector(`[data-live="${old.dataset.live}"]`);
+    if (!now || now.isEqualNode(old)) return;
+    const used = old.contains(document.activeElement) && document.activeElement;
+    // The checkout form keeps what was typed; only its total changes.
+    const typed = old.querySelector('form[data-keep]');
+    const next = typed && now.querySelector('form[data-keep]');
+    if (next) { typed.querySelector('button.go').textContent = next.querySelector('button.go').textContent; return; }
+    old.replaceWith(now);
+    if (!used) return;
+    const same = used.id ? document.getElementById(used.id) : [...now.querySelectorAll('button[name=action]')].find((b) => b.value === used.value && b.form.item_id.value === used.form?.item_id?.value);
+    (same ?? now.querySelector('button, a'))?.focus({ preventScroll: true });
+  });
+};
+
+// Plus and minus: change the number at once, then let the site's answer settle it.
+let latest = 0;
+document.addEventListener('submit', async (event) => {
+  const form = event.target;
+  const button = event.submitter;
+  if (button?.dataset.confirm && !confirm(button.dataset.confirm)) { event.preventDefault(); return; }
+  if (!form.matches('.step')) return;
+  event.preventDefault();
+  const number = form.querySelector('b');
+  if (number) number.textContent = Math.max(0, Number(number.textContent) + (button.value === 'increase' ? 1 : -1));
+  else form.classList.add('busy');
+  const turn = ++latest;
+  try {
+    const answer = await fetch(form.getAttribute('action'), {
+      method: 'POST', headers: { 'X-Live': '1' }, body: new URLSearchParams([...new FormData(form), ['action', button.value]]),
+    });
+    const text = await answer.text();
+    if (!answer.ok) throw new Error(String(answer.status));
+    if (turn === latest) swap(text);
+  } catch {
+    location.reload();
   }
 });
 
-document.addEventListener('submit', (event) => {
-  const form = event.target;
-  if (form.dataset.confirm && !confirm(form.dataset.confirm)) { event.preventDefault(); return; }
-  if (!('add' in form.dataset)) return;
-  event.preventDefault();
-  fetch(form.getAttribute('action'), {
-    method: 'POST',
-    headers: { Accept: 'application/json' },
-    body: new URLSearchParams(new FormData(form)),
-  })
-    .then((response) => response.json())
-    .then((data) => {
-      if (!data.success) { alert(data.message); return; }
-      const count = document.getElementById('cart-count');
-      if (count) count.textContent = data.cart_count;
-      const note = document.getElementById('cart-notification');
-      note.hidden = false;
-      clearTimeout(note.timer);
-      note.timer = setTimeout(() => { note.hidden = true; }, 2000);
-    })
-    .catch(() => alert('Something went wrong. Please try again.'));
-});
-
-// Food photo missing: fall back to the logo.
-document.addEventListener('error', (event) => {
-  const img = event.target;
-  if (img.tagName === 'IMG' && img.src.includes('/img/menu/')) img.src = '/img/logo.png';
-}, true);
-
-const method = document.getElementById('payment_method');
-if (method) {
-  const bank = document.getElementById('bankSelection');
-  const show = () => { bank.hidden = method.value === 'Cash On Delivery'; };
-  method.addEventListener('change', show);
-  show();
+// The tracking page looks again while the order is on its way.
+const watched = () => document.querySelector('[data-poll]');
+if (watched()) {
+  let looks = 0;
+  const timer = setInterval(async () => {
+    if (!watched() || ++looks > 180) { clearInterval(timer); return; }
+    if (document.hidden) return;
+    const answer = await fetch(location.href).catch(() => null);
+    if (answer?.ok && !answer.redirected) swap(await answer.text());
+  }, 20000);
 }
 
-// The About page's contact section starts tinted and clears as you scroll.
-const contact = document.querySelector('.sec-3');
-if (contact) {
-  window.addEventListener('scroll', () => {
-    const opacity = Math.min(1, Math.max(0, 1 - window.scrollY / 200));
-    contact.style.backgroundColor = `rgba(133, 114, 89, ${opacity})`;
+// Show or hide a typed password.
+document.querySelectorAll('[data-peek]').forEach((button) => {
+  button.hidden = false;
+  button.addEventListener('click', () => {
+    const box = document.getElementById(button.dataset.peek);
+    const show = box.type === 'password';
+    box.type = show ? 'text' : 'password';
+    button.textContent = show ? 'Hide' : 'Show';
+  });
+});
+
+// Admin: shrink a chosen photo, send it, and pick it for this dish.
+const upload = document.getElementById('upload');
+if (upload) {
+  document.querySelector('.upload').hidden = false;
+  const say = (text) => { document.getElementById('uploading').textContent = text; };
+  upload.addEventListener('change', async () => {
+    const [file] = upload.files;
+    if (!file) return;
+    say('Adding your photo…');
+    try {
+      const picture = await createImageBitmap(file);
+      const side = Math.min(picture.width, picture.height); // dishes are shown square
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = Math.min(side, 900);
+      const pen = canvas.getContext('2d');
+      pen.fillStyle = '#fff';
+      pen.fillRect(0, 0, canvas.width, canvas.height);
+      pen.drawImage(picture, (picture.width - side) / 2, (picture.height - side) / 2, side, side, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise((done) => canvas.toBlob(done, 'image/jpeg', 0.85));
+      const answer = await fetch('/admin_photo', { method: 'POST', headers: { 'Content-Type': 'image/jpeg' }, body: blob });
+      if (!answer.ok) throw new Error(String(answer.status));
+      const { image } = await answer.json();
+      const label = document.createElement('label');
+      const pick = Object.assign(document.createElement('input'), { type: 'radio', name: 'image', value: image, checked: true });
+      label.append(pick, Object.assign(document.createElement('img'), { src: `/photo/${image}`, alt: 'Your photo', width: 92, height: 92 }));
+      document.getElementById('photos').children[0].after(label);
+      say('Photo added. Press Save to use it.');
+    } catch {
+      say('That photo didn’t work. Try a JPG or PNG.');
+    }
+    upload.value = '';
   });
 }
 
-// Pretend delivery progress, as in trackorder.php.
-const bar = document.getElementById('progressBar');
-if (bar) {
-  const status = document.getElementById('orderStatus');
-  const steps = ['Cooking', 'Preparing for Delivery', 'Sent to Customer'];
-  let progress = 0;
-  let index = 0;
-  const tick = () => {
-    if (progress < 100) {
-      progress = Math.min(progress + 33, 100);
-      index = Math.min(index + 1, steps.length - 1);
-      bar.style.width = `${progress}%`;
-      bar.textContent = `(${progress}%)`;
-      status.textContent = `🚚 Status: ${steps[index]}`;
-      setTimeout(tick, 4000);
-      return;
-    }
-    bar.textContent = 'Done Delivery (100%)';
-    status.textContent = '🚚 Status: Done Delivery (100%)';
-    const box = document.querySelector('.track-container');
-    if (box.dataset.method === 'Cash On Delivery') {
-      const note = document.createElement('p');
-      note.className = 'cod-note';
-      note.textContent = 'Please make full payment before taking the food.';
-      box.append(note);
-    }
-  };
-  tick();
-}
-document.querySelectorAll('img[src*="/img/menu/"]').forEach((img) => {
-  if (img.complete && img.naturalWidth === 0) img.src = '/img/logo.png';
-});
+// A photo that won't load leaves its space empty instead of a broken icon.
+document.addEventListener('error', (event) => { if (event.target.tagName === 'IMG') event.target.classList.add('lost'); }, true);

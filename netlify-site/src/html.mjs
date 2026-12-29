@@ -20,3 +20,5 @@ export const money = (n) => Number(n).toFixed(2);
 const clock = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Kuala_Lumpur', dateStyle: 'short', timeStyle: 'medium' });
 export const localTime = (iso) => clock.format(new Date(iso)); // 2025-04-15 10:38:44
 export const localDate = (iso) => localTime(iso).slice(0, 10);
+const spoken = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kuala_Lumpur', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true });
+export const when = (iso) => spoken.format(new Date(iso)).replace(/ (am|pm)$/i, (m) => m.toUpperCase()); // 29 Dec, 10:38 AM
