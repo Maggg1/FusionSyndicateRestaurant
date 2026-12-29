@@ -4,6 +4,8 @@
 // admin pages. It leaves its test customer, orders and feedback behind.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 
 const BASE = (process.env.SITE_URL ?? 'http://localhost:8888').replace(/\/$/, '');
 const said = (text) => text.replace(/<[^>]+>/g, ' ').replace(/&#39;/g, "'").replace(/\s+/g, ' ');
@@ -57,11 +59,18 @@ test('public pages open, including the old .php addresses', async () => {
   assert.doesNotMatch((await guest.send('/AboutUs')).text, /Developed by/);
 });
 
+test('the style and script version matches the files', () => {
+  const sum = createHash('sha256');
+  for (const file of ['css/site.css', 'js/site.js']) sum.update(readFileSync(new URL(`../public/${file}`, import.meta.url)));
+  const [, version] = readFileSync(new URL('../src/views.mjs', import.meta.url), 'utf8').match(/VERSION = '(\w+)'/);
+  assert.equal(version, sum.digest('hex').slice(0, 8), 'put this in VERSION in src/views.mjs');
+});
+
 test('every picture, style and script a page asks for exists', async () => {
   const guest = new Visitor();
   const wanted = new Set();
   for (const path of ['/', '/menu_cart', '/AboutUs', '/login', '/cart']) {
-    for (const [, url] of (await guest.send(path)).text.matchAll(/(?:src|href)="(\/(?:img|css|js)\/[^"]+)"/g)) wanted.add(url);
+    for (const [, url] of (await guest.send(path)).text.matchAll(/(?:src|href)="(\/(?:img|css|js|fonts)\/[^"]+)"/g)) wanted.add(url);
   }
   for (const css of [...wanted].filter((u) => u.endsWith('.css'))) {
     for (const [, url] of (await guest.send(css)).text.matchAll(/url\('([^']+)'\)/g)) wanted.add(url);

@@ -39,6 +39,10 @@ const footer = html`<div class="tiles"></div>
   <p class="copy">&copy; 2024 Fusion Syndicate Online Ordering System</p>
 </div></footer>`;
 
+// Browsers keep the style and script for good, so change this when either file
+// changes. The tests say what it should be.
+const VERSION = '2edd9327';
+
 const page = (title, at, body) => html`<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -46,8 +50,10 @@ const page = (title, at, body) => html`<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>${title}</title>
 <link rel="icon" href="/img/logo.png">
-<link rel="stylesheet" href="/css/site.css">
-<script src="/js/site.js" defer></script>
+<link rel="preload" href="/fonts/sansita-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/site.css?v=${VERSION}">
+<script src="/js/site.js?v=${VERSION}" defer></script>
 </head>
 <body>
 <p class="demo-note">Student project demo. No real food, orders or payments, so please use made-up details.</p>
@@ -68,7 +74,7 @@ const passwordField = (label, name, kind) => html`<label for="${name}">${label}<
 // ordinary form, so it also works before (or without) the script.
 const stepper = (dish, cart, back) => {
   const n = cart[dish.id] ?? 0;
-  return html`<form class="step" method="post" action="/update_cart" data-live="step-${dish.id}">
+  return html`<form class="step" method="post" action="/update_cart" data-live="step-${dish.id}" data-name="${dish.name}">
 <input type="hidden" name="item_id" value="${dish.id}"><input type="hidden" name="back" value="${back}">
 ${dish.sold_out && !n ? html`<span class="gone">Sold out</span>` : html`${n > 0 && html`<button name="action" value="decrease" aria-label="Take away one ${dish.name}">&minus;</button><b>${n}</b>`}
 <button name="action" value="increase" aria-label="Add ${n > 0 ? 'one more ' : ''}${dish.name}" ${dish.sold_out && html`disabled`}>${n > 0 ? '+' : html`<span>Add</span>`}</button>`}</form>`;
@@ -97,7 +103,7 @@ ${last && html`<section class="again"><div class="in">
 <section class="in today"><h2>On the table today</h2><ul class="dishes">${featured.map((d) => dishRow(d, cart, '/'))}</ul><a class="more" href="/menu_cart">See everything on the menu</a></section>`);
 
 const slip = ({ lines, total, count }) => html`<aside class="slip" data-live="slip"><h2>Your order</h2>
-  ${lines.length ? html`<ul>${lines.map((l) => html`<li><b>${l.quantity}</b><span>${l.name}</span><span>${money(l.price * l.quantity)}</span></li>`)}</ul>` : html`<p class="empty">Nothing yet. Press Add on anything you like.</p>`}
+  ${lines.length ? html`<ul>${lines.map((l) => html`<li data-key="${l.id}"><b>${l.quantity}</b><span>${l.name}</span><span>${money(l.price * l.quantity)}</span></li>`)}</ul>` : html`<p class="empty">Nothing yet. Press Add on anything you like.</p>`}
   <div class="sum"><small>${items(count)}</small><span>${rm(total)}</span></div>
   ${lines.length > 0 && html`<a class="go" href="/cart">Check my order</a>`}</aside>`;
 
@@ -140,7 +146,7 @@ export const login = ({ at, error, notice, forgot = false, email = '' }) => door
     <button class="go">Log in</button>
   </form>
   <p class="swap">New here? <a href="/signup">Make an account</a></p>
-  <details${forgot && html` open`}><summary>Forgot your password?</summary>
+  <details${forgot && html` open`}><summary>Forgot your password?</summary><div class="inside">
     ${flash(forgot && error)}
     <form action="/reset_password" method="post" class="stack">
       <p class="hint">Use the recovery code you got when you signed up.</p>
@@ -148,7 +154,7 @@ export const login = ({ at, error, notice, forgot = false, email = '' }) => door
       ${field('Recovery code', 'code', '', html`autocomplete="off" required`)}
       ${passwordField('New password', 'new_password', 'new')}
       <button class="go small">Set new password</button>
-    </form></details>`);
+    </form></div></details>`);
 
 export const signup = ({ at, error, old = {} }) => door('Make an account', at, html`
   <p class="lead">${at.count > 0 ? `Your ${items(at.count)} will be waiting on the next page.` : 'Takes a minute. We’ll ask for your address when you order.'}</p>
@@ -179,7 +185,7 @@ export const cart = ({ at, order, cart: inCart, gone = [], banks, old = {}, erro
 <section class="slip big" data-live="order"><h1>Your order</h1>
   ${gone.length > 0 && html`<p class="flash bad" role="status">${gone.join(' and ')} just sold out, so ${gone.length > 1 ? 'they’re' : 'it’s'} not in the total.</p>`}
   ${order.lines.length === 0 ? html`<p class="empty">Nothing here yet.</p><a class="go" href="/menu_cart">See the menu</a>` : html`
-  <ul>${order.lines.map((l) => html`<li>${l.image ? html`<img src="${photo(l.image)}" alt="" width="84" height="84">` : html`<span class="noimg"></span>`}
+  <ul>${order.lines.map((l) => html`<li data-key="${l.id}">${l.image ? html`<img src="${photo(l.image)}" alt="" width="84" height="84">` : html`<span class="noimg"></span>`}
     <div><b class="n">${l.name}</b>${rm(l.price)} each</div><span class="price">${rm(l.price * l.quantity)}</span>${stepper(l, inCart, '/cart')}</li>`)}</ul>
   <div class="sum"><span>Total</span><span>${rm(order.total)}</span></div>
   <a class="more" href="/menu_cart">Add something else</a>`}
@@ -195,7 +201,7 @@ export const cart = ({ at, order, cart: inCart, gone = [], banks, old = {}, erro
   <label for="note">Note for the rider, if you like</label><input id="note" name="note" maxlength="150" value="${old.note}" placeholder="Blue gate, call when you arrive">
   <fieldset><legend>Pay with</legend>${METHODS.map(([value, label, hint], i) => html`
     <label class="pick"><input type="radio" name="payment_method" value="${value}"${(old.method ? old.method === value : i === 0) && html` checked`}><span><b>${label}</b>${hint}</span></label>`)}
-    <div class="bank"><label for="bank">Your bank</label><select id="bank" name="bank">${banks.map((b) => html`<option>${b}</option>`)}</select></div>
+    <div class="bank"><div><label for="bank">Your bank</label><select id="bank" name="bank">${banks.map((b) => html`<option>${b}</option>`)}</select></div></div>
   </fieldset>
   <button class="go">Send my order, ${rm(order.total)}</button></form>`)}
 </section></div></div>`);
@@ -216,7 +222,7 @@ ${!order ? html`<section class="paper"><h1>Track an order</h1>${at.me
     : html`<p>Log in to see where your order is.</p><a class="go" href="/login">Log in</a>`}</section>` : html`
 <section class="paper" data-live="stage" data-status="${order.status}"${order.status !== 'delivered' && html` data-poll`}>
   <h1>${fresh && order.status === 'received' ? 'Got it, thank you' : STEPS[order.status]}</h1>
-  <ol class="stages">${STAGES.map((s, i) => html`<li class="${i <= STAGES.indexOf(order.status) ? 'done' : ''}"${s === order.status && html` aria-current="step"`}><b>${STEPS[s]}</b>${order.times[s] && html` <time>${when(order.times[s])}</time>`}</li>`)}</ol>
+  <ol class="stages">${STAGES.map((s, i) => html`<li data-key="${s}" class="${i <= STAGES.indexOf(order.status) ? 'done' : ''}"${s === order.status && html` aria-current="step"`}><b>${STEPS[s]}</b>${order.times[s] && html` <time>${when(order.times[s])}</time>`}</li>`)}</ol>
   ${order.status !== 'delivered' && html`<p class="hint">This page updates by itself when the kitchen moves your order along.</p>`}
   ${order.status !== 'delivered' && order.payment_method === 'Cash On Delivery' && html`<p class="cash">Have ${rm(totalOf(order))} ready for the rider.</p>`}
 </section>
@@ -250,8 +256,8 @@ export const profile = ({ at, orders, saved, error }) => page('Your account, Fus
 /* ---------- admin ---------- */
 const DESK = { ...STEPS, received: 'New' };
 const NEXT = { received: ['cooking', 'Start cooking'], cooking: ['way', 'Send it out'], way: ['delivered', 'Mark delivered'] };
-const moveForm = (o, to, label, cls) => html`<form method="post" action="/admin_order"><input type="hidden" name="key" value="${orderKey(o)}"><button class="${cls}" name="to" value="${to}">${label}</button></form>`;
-const ticket = (o) => html`<li class="ticket">
+const moveForm = (o, to, label, cls) => html`<form method="post" action="/admin_order" data-smooth="here"><input type="hidden" name="key" value="${orderKey(o)}"><button class="${cls}" name="to" value="${to}">${label}</button></form>`;
+const ticket = (o) => html`<li class="ticket" data-key="${orderKey(o)}">
   <div class="slip"><h3>${DESK[o.status]}</h3><ul>${o.items.map((i) => html`<li><b>${i.quantity}</b><span>${i.item_name}</span><span>${money(i.price * i.quantity)}</span></li>`)}</ul>
     <div class="sum"><span></span><span>${rm(totalOf(o))}</span></div></div>
   <p><b>${o.name}</b>${o.phone && html`<br>${o.phone}`}${o.address && html`<br>${o.address}`}${o.note && html`<br>“${o.note}”`}</p>
@@ -259,27 +265,27 @@ const ticket = (o) => html`<li class="ticket">
   <div class="pair">${moveForm(o, ...NEXT[o.status], 'go small')}${o.status !== 'received' && moveForm(o, STAGES[STAGES.indexOf(o.status) - 1], 'Back a step', 'quiet')}</div></li>`;
 
 export const adminProfile = ({ at, open, past, total, today, feedback, filters }) => page('Orders, Fusion Syndicate admin', at, html`<div class="in pad">
-<div class="bar"><h1>Orders</h1><p>${today.orders} today, ${rm(today.sales)}</p><a class="more" href="/logout">Log out</a></div>
-${open.length === 0 ? html`<p class="lead">Nothing waiting. New orders show up here.</p>` : html`<ul class="tickets">${open.map(ticket)}</ul>`}
+<div class="bar"><h1>Orders</h1><p data-live="today">${today.orders} today, ${rm(today.sales)}</p><a class="more" href="/logout">Log out</a></div>
+<div data-live="tickets">${open.length === 0 ? html`<p class="lead">Nothing waiting. New orders show up here.</p>` : html`<ul class="tickets">${open.map(ticket)}</ul>`}</div>
 <section class="block"><h2>Finished orders</h2>
   <form method="get" class="filter"><label>From <input type="date" name="start_date" value="${filters.start_date}"></label><label>To <input type="date" name="end_date" value="${filters.end_date}"></label><button class="go small">Show</button> <a class="more" href="/adminprofile">Clear</a></form>
-  ${past.length === 0 ? html`<p>None to show.</p>` : html`<ul class="orders">${past.map((o) => html`<li><div><b>${o.name}</b> <span class="hint">${when(o.purchase_date)}, ${o.payment_method}, ${o.invoice_number}</span><p>${listOf(o)}</p></div><span class="price">${rm(totalOf(o))}</span></li>`)}</ul>`}
-  ${total.all > total.shown && html`<p class="hint">Showing the newest ${total.shown} of ${total.all} orders. Use the dates to see older ones.</p>`}
+  <div data-live="past">${past.length === 0 ? html`<p>None to show.</p>` : html`<ul class="orders">${past.map((o) => html`<li data-key="${o.invoice_number}"><div><b>${o.name}</b> <span class="hint">${when(o.purchase_date)}, ${o.payment_method}, ${o.invoice_number}</span><p>${listOf(o)}</p></div><span class="price">${rm(totalOf(o))}</span></li>`)}</ul>`}
+  ${total.all > total.shown && html`<p class="hint">Showing the newest ${total.shown} of ${total.all} orders. Use the dates to see older ones.</p>`}</div>
 </section>
 <section class="block"><h2>What customers said</h2>
   <form method="get" class="filter"><label>Email <input type="email" name="feedback_email" value="${filters.feedback_email}"></label><button class="go small">Show</button></form>
-  ${feedback.length === 0 ? html`<p>No messages to show.</p>` : html`<ul class="orders">${feedback.map((f) => html`<li><div><b>${f.name}</b> <span class="hint">${f.email}, ${when(f.created_at)}</span><p>${f.comment}</p></div>
-    <form action="/delete_feedback" method="post"><input type="hidden" name="feedback_id" value="${f.id}"><button class="quiet" data-confirm="Delete this message?">Delete</button></form></li>`)}</ul>`}
+  <div data-live="said">${feedback.length === 0 ? html`<p>No messages to show.</p>` : html`<ul class="orders">${feedback.map((f) => html`<li data-key="${f.id}"><div><b>${f.name}</b> <span class="hint">${f.email}, ${when(f.created_at)}</span><p>${f.comment}</p></div>
+    <form action="/delete_feedback" method="post" data-smooth="here"><input type="hidden" name="feedback_id" value="${f.id}"><button class="quiet" data-confirm="Delete this message?">Delete</button></form></li>`)}</ul>`}</div>
 </section></div>`);
 
 export const adminMenu = ({ at, categories, notice }) => page('Edit menu, Fusion Syndicate admin', at, html`<div class="in pad">
 <div class="bar"><h1>Edit menu</h1><a class="go small" href="/admin_menu?edit=new">Add a dish</a></div>
 ${flash(notice, true)}
-${categories.map(([category, dishes]) => html`<section class="block"><h2>${category}</h2><ul class="orders">${dishes.map((d) => html`<li class="adish">
+<div data-live="dishes">${categories.map(([category, dishes]) => html`<section class="block"><h2>${category}</h2><ul class="orders">${dishes.map((d) => html`<li class="adish" data-key="${d.id}">
   ${d.image ? html`<img src="${photo(d.image)}" alt="" width="64" height="64" loading="lazy">` : html`<span class="nophoto">No photo</span>`}
   <div><b>${d.name}</b><p>${rm(d.price)}${d.sold_out && html` <span class="gone">Sold out</span>`}</p></div>
-  <div class="pair"><form method="post" action="/admin_menu"><input type="hidden" name="id" value="${d.id}"><button class="quiet" name="action" value="${d.sold_out ? 'back' : 'sold_out'}">${d.sold_out ? 'Back on' : 'Sold out'}</button></form>
-  <a class="go small" href="/admin_menu?edit=${d.id}">Edit</a></div></li>`)}</ul></section>`)}</div>`);
+  <div class="pair"><form method="post" action="/admin_menu" data-smooth><input type="hidden" name="id" value="${d.id}"><button class="quiet" name="action" value="${d.sold_out ? 'back' : 'sold_out'}">${d.sold_out ? 'Back on' : 'Sold out'}</button></form>
+  <a class="go small" href="/admin_menu?edit=${d.id}">Edit</a></div></li>`)}</ul></section>`)}</div></div>`);
 
 export const adminDish = ({ at, dish, categories, error }) => page(`${dish.id ? 'Edit' : 'Add'} a dish, Fusion Syndicate admin`, at, html`<div class="in pad narrow">
 <h1>${dish.id ? dish.name : 'Add a dish'}</h1>${flash(error)}

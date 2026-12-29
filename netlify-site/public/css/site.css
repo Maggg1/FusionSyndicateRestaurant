@@ -93,9 +93,11 @@ footer b{font:700 22px/1.4 Sansita,serif;display:block}
 .step button{min-width:44px;height:44px;background:var(--green);color:#fff;font-weight:700;border-radius:5px;font-size:22px;line-height:1}
 .step button:hover{background:var(--deep)}
 .step button{white-space:nowrap}.step button span{font-size:17px;padding:0 16px}
-.step.busy{opacity:.6}
+.step{position:relative}.step button:last-of-type{position:relative;z-index:1}
+.slip li{transition:opacity .15s}.slip li.off{opacity:.35}
 .gone{font-weight:700;color:var(--red)}
-.jump{position:sticky;top:74px;z-index:4;background:var(--sun);overflow-x:auto}
+.jump{position:sticky;top:74px;z-index:4;background:var(--sun);overflow-x:auto;scrollbar-width:none}
+.jump :focus-visible{outline-offset:-4px}
 .jump .in{display:flex;gap:4px}
 .jump a{flex:none;font-weight:700;text-decoration:none;padding:12px 16px}
 .jump a:hover{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:3px}
@@ -129,7 +131,7 @@ footer b{font:700 22px/1.4 Sansita,serif;display:block}
 .noimg{background:#fff url('/img/tile.svg') center/56px}
 .slip.big li .n{font:700 22px/1.15 Sansita,serif;display:block}
 .slip.big li .price{min-width:92px;text-align:right}
-.slip.big>p{margin-top:10px}
+.slip.big>p{margin-top:10px}.slip.big>.more{display:inline-block}
 
 /* forms */
 .stack{display:grid;gap:6px;justify-items:start}
@@ -148,8 +150,9 @@ input:focus,select:focus,textarea:focus{border-color:var(--green)}
 .checkout h2,.checkout legend{font:900 27px/1.1 Sansita,serif;color:var(--green)}
 .checkout fieldset{margin-top:26px}
 .checkout .go{font-size:21px}
-.bank{margin-top:12px}.bank label{display:block;margin-bottom:6px}
-.checkout:not(:has([value="Online Payment"]:checked)) .bank{display:none}
+.bank{display:grid;grid-template-rows:1fr;transition:grid-template-rows .24s ease-out,opacity .24s,visibility .24s}
+.bank>div{overflow:hidden;padding:12px 6px 6px;margin:0 -6px}.bank label{display:block;margin-bottom:6px}
+.checkout:not(:has([value="Online Payment"]:checked)) .bank{grid-template-rows:0fr;opacity:0;visibility:hidden}
 [data-live=send] .lead{margin:12px 0 20px}
 
 /* paper: log in, sign up, tracking, feedback */
@@ -166,11 +169,11 @@ details form{margin-top:12px}
 .facts div{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid #c3cec8}
 .stages{margin-top:20px}
 .stages li{position:relative;padding:0 0 24px 44px;color:var(--soft)}
-.stages li::before{content:"";position:absolute;left:0;top:0;width:18px;height:18px;border:4px solid #a9bab1;border-radius:50%;background:#fff}
-.stages li::after{content:"";position:absolute;left:11px;top:26px;bottom:0;width:4px;background:#c3cec8}
+.stages li::before{content:"";position:absolute;left:0;top:0;width:18px;height:18px;border:4px solid #a9bab1;border-radius:50%;background:#fff;transition:background-color .3s .5s,border-color .3s .5s}
+.stages li::after{content:"";position:absolute;left:11px;top:26px;bottom:0;width:4px;background:linear-gradient(var(--green),var(--green)) no-repeat 0 0/100% 0 #c3cec8;transition:background-size .7s ease-in-out}
 .stages li:last-child{padding-bottom:4px}.stages li:last-child::after{display:none}
 .stages .done{color:var(--ink)}.stages .done::before{background:var(--sun);border-color:var(--green)}
-.stages .done:not([aria-current])::after{background:var(--green)}
+.stages .done:not([aria-current])::after{background-size:100% 100%}
 .stages+.hint{margin-top:18px}
 .stages time{display:block;font-size:15px}
 .stages b{font:700 21px/1.25 Sansita,serif}
@@ -188,7 +191,7 @@ details form{margin-top:12px}
 .block{margin-top:52px}
 .filter{display:flex;flex-wrap:wrap;align-items:end;gap:12px 18px;margin-top:14px}
 .filter label{font-size:15px}.filter input{display:block;width:auto!important}.filter .more{padding:10px 0}
-.tickets{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:28px;align-items:start}
+.tickets{position:relative;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:28px;align-items:start}
 .ticket{display:grid;gap:12px}
 .ticket .slip{padding:18px 18px 22px}.ticket .sum{padding:10px 0 4px}
 .adish img,.nophoto{width:64px;height:64px;border-radius:6px;flex:none}
@@ -196,7 +199,7 @@ details form{margin-top:12px}
 .photos{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
 .photos label{margin:0!important;position:relative;cursor:pointer}
 .photos input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
-.photos img,.photos .nophoto{width:92px;height:92px;border-radius:6px;border:4px solid #0000}
+.photos img,.photos .nophoto{transition:border-color .15s;width:92px;height:92px;border-radius:6px;border:4px solid #0000}
 .photos input:checked+*{border-color:var(--red)}
 .photos input:focus-visible+*{outline:3px solid var(--ink)}
 legend{font-weight:700;margin-top:10px}
@@ -223,7 +226,8 @@ legend{font-weight:700;margin-top:10px}
  .counter .slip h2,.counter .slip ul,.counter .slip .empty{display:none}
  .counter .slip .sum{padding:0;flex:1;flex-direction:column;font-size:21px;line-height:1.15}.counter .slip small{display:block}
  .counter .slip .go{padding:11px 20px;font-size:17px}
- .counter .slip:has(.empty){display:none}
+ .counter .slip{transition:transform .26s cubic-bezier(.2,.7,.3,1),visibility .26s}
+ .counter .slip:has(.empty){transform:translateY(115%);visibility:hidden}
  .board{padding:22px 20px}.board li{font-size:18px;gap:8px}
  .table{padding:20px 0 40px}.split{grid-template-columns:minmax(0,1fr);gap:32px}.table .in{padding-inline:12px}
  .slip.big{padding:22px 18px 36px}.slip.big h1{font-size:32px}
@@ -235,3 +239,26 @@ legend{font-weight:700;margin-top:10px}
 }
 @media(max-width:384px){.brand span{display:none}}
 @media(max-width:340px){header nav a{padding-inline:5px;font-size:15px}}
+
+/* ---------- movement ---------- */
+button,a,summary,.upload,.pick{touch-action:manipulation;-webkit-tap-highlight-color:#0000}
+.go,.quiet,.step button,header nav a,input,select,textarea{transition:background-color .15s,border-color .15s,color .15s,transform .08s}
+.go:active{transform:translateY(3px);border-bottom-color:#0000}
+.quiet:active,.step button:active{transform:translateY(2px)}
+header nav i{display:inline-block}
+[data-poll] .stages [aria-current]::before{border-color:var(--red)}
+/* the painted blind comes down when the shop opens */
+@keyframes lower{from{transform:translateY(calc(-100% - 30px))}}
+.blind{animation:lower .65s cubic-bezier(.25,.8,.35,1)}
+@view-transition{navigation:auto}
+@media(prefers-reduced-motion:no-preference){
+ /* from page to page: the sign bar stays put, its white tab slides, and the order slip carries over */
+ header{view-transition-name:sign}
+ header nav a[aria-current]{view-transition-name:tab}
+ .counter .slip:not(:has(.empty)),.slip.big{view-transition-name:slip}
+ ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation-duration:.24s;animation-timing-function:cubic-bezier(.3,.6,.3,1)}
+ ::view-transition-old(root),::view-transition-new(root){animation-duration:.17s}
+ ::view-transition-old(slip),::view-transition-new(slip){height:100%;object-fit:cover;object-position:top;overflow:clip}
+ ::view-transition-old(slip){object-fit:none;object-position:0 0;animation-duration:.1s}
+}
+@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}*,::before,::after{animation:none!important;transition:none!important}}

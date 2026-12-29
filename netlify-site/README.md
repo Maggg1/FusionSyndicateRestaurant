@@ -51,6 +51,10 @@ Never put the password in this repository.
 ## Differences from the PHP version
 
 - **Look:** the December 2026 "kopitiam" design. All styles are in `public/css/site.css`.
+- **Movement:** short, and switched off when the visitor's device asks for reduced motion.
+  Page changes are in the last part of `site.css`, the rest is in `public/js/site.js`.
+- **After changing `site.css` or `site.js`:** update `VERSION` in `src/views.mjs`, because
+  browsers keep both files. `npm test` prints the right value.
 - **Admin:** an email containing ".admin" no longer makes someone an admin.
 - **Password reset:** needs the recovery code shown once at sign-up. An email alone
   is not enough. Resetting signs out every device and gives a new code.
