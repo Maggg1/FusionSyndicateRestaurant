@@ -245,9 +245,10 @@ legend{font-weight:700;margin-top:10px}
 
 /* ---------- movement ---------- */
 button,a,summary,.upload,.pick{touch-action:manipulation;-webkit-tap-highlight-color:#0000}
-.go,.quiet,.step button,header nav a,input,select,textarea{transition:background-color .15s,border-color .15s,color .15s,transform .08s}
+.go,.quiet,.step button,input,select,textarea{transition:background-color .15s,border-color .15s,color .15s,transform .08s}
 .go:active{transform:translateY(3px);border-bottom-color:#0000}
 .quiet:active,.step button:active{transform:translateY(2px)}
+header nav a{transition:color .12s}
 header nav i{display:inline-block;line-height:1.3;margin-block:-2px}
 [data-poll] .stages [aria-current]::before{border-color:var(--red)}
 /* the painted blind comes down when the shop opens */

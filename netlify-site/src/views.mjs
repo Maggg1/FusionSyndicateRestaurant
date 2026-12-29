@@ -41,7 +41,7 @@ const footer = html`<div class="tiles"></div>
 
 // Browsers keep the style and script for good, so change this when either file
 // changes. The tests say what it should be.
-const VERSION = 'd1c5e82d';
+const VERSION = '66162a61';
 
 const page = (title, at, body) => html`<!DOCTYPE html>
 <html lang="en">
