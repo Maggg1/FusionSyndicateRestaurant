@@ -22,7 +22,7 @@ function header({ me, count = 0, here }) {
       ? html`${link('/adminprofile', 'Orders')}${link('/admin_menu', 'Edit menu')}`
       : html`${link('/AboutUs', 'About us', 'wide')}
     ${me ? link('/customerprofile', me.first_name, 'who') : link('/login', 'Log in')}
-    <a href="/cart" data-live="count"${here === '/cart' && html` aria-current="page"`}><span class="wide">My order</span><span class="thin">Order</span>${count > 0 && html` <i>${count}</i>`}</a>`}
+    <a href="/cart" data-live="count"${here === '/cart' && html` aria-current="page"`}><span class="wide">My order</span><span class="thin">Order</span>${count > 0 && html`<i>${count}</i>`}</a>`}
   </nav>
 </div></header>`;
 }
@@ -41,7 +41,7 @@ const footer = html`<div class="tiles"></div>
 
 // Browsers keep the style and script for good, so change this when either file
 // changes. The tests say what it should be.
-const VERSION = '2edd9327';
+const VERSION = 'cd1666a8';
 
 const page = (title, at, body) => html`<!DOCTYPE html>
 <html lang="en">
